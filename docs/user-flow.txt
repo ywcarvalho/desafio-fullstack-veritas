@@ -1,0 +1,49 @@
+graph TD
+    subgraph "Fluxo Principal"
+        A[Início: Usuário abre a aplicação] --> B(Ver Quadro Kanban);
+        B --> C{Carregando...};
+        C -->|Sucesso| D[Quadro exibido com 3 colunas];
+        C -->|Erro| E[Exibir mensagem de erro];
+    end
+
+    subgraph "1. Adicionar Tarefa"
+        D --> F[Preenche formulário 'Adicionar Nova Tarefa'];
+        F --> G{Título preenchido?};
+        G -->|Sim| H[Clica em 'Adicionar'];
+        H --> I[API POST /tasks];
+        I -->|Sucesso| J[Tarefa aparece na coluna 'A Fazer'];
+        I -->|Erro| K[Exibe erro de adição];
+        G -->|Não| L[Alerta: Título obrigatório];
+        J --> D;
+    end
+
+    subgraph "2. Mover Tarefa"
+        D --> M[Usuário vê Tarefa X em 'A Fazer'];
+        M --> N[Clica no botão '→' (Mover para Progresso)];
+        N --> O[API PUT /tasks/{id} (status: 'in_progress')];
+        O -->|Sucesso| P[Tarefa X move para 'Em Progresso'];
+        P --> D;
+    end
+    
+    subgraph "3. Editar Tarefa"
+        D --> Q[Usuário vê Tarefa Y];
+        Q --> R[Clica em 'Editar'];
+        R --> S[Card vira formulário (inputs)];
+        S --> T[Usuário altera Título/Descrição];
+        T --> U[Clica em 'Salvar'];
+        U --> V[API PUT /tasks/{id} (dados atualizados)];
+        V -->|Sucesso| W[Card exibe novos dados];
+        W --> D;
+        S --> X[Clica em 'Cancelar'];
+        X --> Q;
+    end
+
+    subgraph "4. Excluir Tarefa"
+        D --> Y[Usuário vê Tarefa Z];
+        Y --> Z[Clica em 'Excluir'];
+        Z --> AA[Confirmação (window.confirm)];
+        AA -->|Sim| BB[API DELETE /tasks/{id}];
+        BB -->|Sucesso| CC[Tarefa Z desaparece do quadro];
+        CC --> D;
+        AA -->|Não| D;
+    end
